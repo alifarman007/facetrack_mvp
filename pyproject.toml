@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "facetrack"
+version = "0.1.0"
+description = "Facial-recognition attendance system — core engine and CLI"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "uniface>=3.7.0",
+    "onnxruntime>=1.26.0",
+    "faiss-cpu>=1.14.0",
+    "opencv-python>=4.10",
+    "numpy>=2.0",
+    "typer>=0.12",
+    "pydantic-settings>=2.5",
+    "PyYAML>=6.0",
+    "pillow>=10.0",
+    "SQLAlchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "itsdangerous>=2.1",
+    "passlib>=1.7",
+    "argon2-cffi>=23.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+facetrack = "facetrack.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["facetrack*"]
+
+[tool.setuptools.package-data]
+"facetrack.db" = ["migrations/*", "migrations/versions/*"]
+"facetrack.web" = ["templates/*.html", "templates/partials/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,6 @@
+<div class="grid">
+  <article><strong>{{ stats.events }}</strong><br><small>events</small></article>
+  <article><strong>{{ stats.unique_persons }}</strong><br><small>unique persons</small></article>
+  <article><strong>{{ stats.unknowns }}</strong><br><small>unknowns</small></article>
+  <article {% if stats.spoofs %}class="spoof-row"{% endif %}><strong>{{ stats.spoofs }}</strong><br><small>spoofs</small></article>
+</div>

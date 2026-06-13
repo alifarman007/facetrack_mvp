@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Live - FaceTrack{% endblock %}
+{% block content %}
+<h2>Live view</h2>
+{% if not running %}
+  <article class="verdict-bad">Camera service is stopped - start it from the <a href="/">dashboard</a>.</article>
+{% elif not cameras %}
+  <article><em>No enabled cameras.</em></article>
+{% else %}
+<div class="live-grid">
+  {% for cam in cameras %}
+  <article>
+    <header><strong>{{ cam.name }}</strong> <small>({{ cam.role }}{% if cam.detect_only %}, detect-only{% endif %})</small></header>
+    <img src="/api/v1/cameras/{{ cam.id }}/stream" alt="{{ cam.name }} live stream">
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

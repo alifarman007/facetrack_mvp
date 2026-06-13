@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - FaceTrack{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<div id="service-panel" hx-get="/partials/service" hx-trigger="every 3s" hx-swap="innerHTML">
+  {% include "partials/service.html" %}
+</div>
+<h3>Today</h3>
+<div id="today-stats" hx-get="/partials/today" hx-trigger="every 5s" hx-swap="innerHTML">
+  {% include "partials/today.html" %}
+</div>
+<h3>Recent events</h3>
+<div id="recent-events" hx-get="/partials/recent" hx-trigger="every 3s" hx-swap="innerHTML">
+  {% include "partials/recent.html" %}
+</div>
+{% endblock %}

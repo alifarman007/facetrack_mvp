@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Cameras & Gates - FaceTrack{% endblock %}
+{% block content %}
+<h2>Cameras</h2>
+<table>
+  <thead><tr><th>Name</th><th>Source</th><th>Type</th><th>Role</th><th>Gate</th><th>Enabled</th><th>Detect-only</th><th></th></tr></thead>
+  <tbody>
+  {% for cam in cameras %}
+    <tr>
+      <td>{{ cam.name }}</td>
+      <td><small>{{ cam.source }}</small></td>
+      <td>{{ cam.type }}</td>
+      <td>{{ cam.role }}</td>
+      <td>{{ cam.gate.name if cam.gate else "-" }}</td>
+      <td>{{ "yes" if cam.enabled else "no" }}</td>
+      <td>{{ "yes" if cam.detect_only else "no" }}</td>
+      <td>
+        <button hx-post="/cameras/{{ cam.id }}/probe" hx-target="#camera-result">Probe</button>
+        <button class="secondary" hx-post="/cameras/{{ cam.id }}/toggle" hx-target="#camera-result">
+          {{ "Disable" if cam.enabled else "Enable" }}</button>
+        <button class="secondary outline" hx-delete="/cameras/{{ cam.id }}"
+                hx-confirm="Remove camera '{{ cam.name }}'? (disabled instead if events reference it)"
+                hx-target="#camera-result">Remove</button>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8"><em>No cameras registered.</em></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div id="camera-result"></div>
+
+<h3>Add camera</h3>
+<form hx-post="/cameras/add" hx-target="#camera-result">
+  <div class="grid">
+    <label>Name <input name="name" required></label>
+    <label>Source <input name="source" placeholder="0 or rtsp:// or http://" required></label>
+    <label>Role
+      <select name="role"><option>entry</option><option>exit</option><option>monitor</option></select>
+    </label>
+    <label>Gate <input name="gate" placeholder="required for entry/exit"></label>
+  </div>
+  <label><input type="checkbox" name="detect_only" value="true"> Detect-only (presence, no recognition)</label>
+  <button type="submit">Add camera</button>
+</form>
+
+<h2>Gates</h2>
+<table>
+  <thead><tr><th>Name</th><th>Description</th><th>Cameras</th><th></th></tr></thead>
+  <tbody>
+  {% for gate in gates %}
+    <tr>
+      <td>{{ gate.name }}</td>
+      <td>{{ gate.description or "-" }}</td>
+      <td>{{ gate.cameras | map(attribute="name") | join(", ") or "-" }}</td>
+      <td><button class="secondary outline" hx-delete="/gates/{{ gate.name }}"
+                  hx-confirm="Remove gate '{{ gate.name }}'?" hx-target="#camera-result">Remove</button></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4"><em>No gates.</em></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<form hx-post="/gates/add" hx-target="#camera-result" class="grid">
+  <label>Name <input name="name" required></label>
+  <label>Description <input name="description"></label>
+  <button type="submit">Add gate</button>
+</form>
+{% endblock %}

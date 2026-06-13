@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Events - FaceTrack{% endblock %}
+{% block content %}
+<h2>Events</h2>
+<form method="get" action="/events">
+  <div class="grid">
+    <label>From <input type="date" name="date_from" value="{{ filters.date_from or '' }}"></label>
+    <label>To <input type="date" name="date_to" value="{{ filters.date_to or '' }}"></label>
+    <label>Person <input name="person" value="{{ filters.person or '' }}"></label>
+    <label>Camera <input name="camera" value="{{ filters.camera or '' }}"></label>
+  </div>
+  <div class="grid">
+    <label>Direction
+      <select name="direction">
+        <option value="" {% if not filters.direction %}selected{% endif %}>any</option>
+        <option value="in" {% if filters.direction == "in" %}selected{% endif %}>in</option>
+        <option value="out" {% if filters.direction == "out" %}selected{% endif %}>out</option>
+      </select>
+    </label>
+    <label><input type="checkbox" name="spoof" value="true" {% if filters.spoof %}checked{% endif %}> Spoof only</label>
+    <label><input type="checkbox" name="unknown" value="true" {% if filters.unknown %}checked{% endif %}> Unknown only</label>
+    <button type="submit">Filter</button>
+    <a role="button" class="secondary" href="/api/v1/events/csv?{{ query_string }}">Export CSV</a>
+  </div>
+</form>
+
+<table>
+  <thead><tr><th>Time</th><th>Person</th><th>Camera</th><th>Dir</th><th>Sim</th><th>Track</th><th>Flags</th></tr></thead>
+  <tbody>
+  {% for event in events %}
+    <tr {% if event.is_spoof %}class="spoof-row"{% endif %}>
+      <td>{{ event.local_time }}</td>
+      <td>{{ event.person or "Unknown" }}</td>
+      <td>{{ event.camera }}</td>
+      <td>{{ event.direction or "" }}</td>
+      <td>{{ "%.2f" | format(event.similarity) }}</td>
+      <td>{{ event.track_id if event.track_id is not none else "" }}</td>
+      <td>{% if event.is_spoof %}SPOOF{% endif %}{% if event.detect_only %} presence{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7"><em>No events match.</em></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<nav>
+  <ul>
+    {% if offset > 0 %}<li><a href="/events?{{ prev_query }}">&laquo; newer</a></li>{% endif %}
+    <li><small>{{ offset + 1 }}-{{ offset + events | length }} of {{ total }}</small></li>
+    {% if offset + limit < total %}<li><a href="/events?{{ next_query }}">older &raquo;</a></li>{% endif %}
+  </ul>
+</nav>
+{% endblock %}

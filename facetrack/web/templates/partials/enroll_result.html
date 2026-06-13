@@ -1,0 +1,16 @@
+<article>
+  {% if person %}
+    <strong>{{ "Enrolled" if created else "Updated" }} '{{ person.name }}'</strong> - {{ accepted }} photo(s) accepted.
+  {% else %}
+    <strong class="verdict-bad">No photos accepted - person was not created.</strong>
+  {% endif %}
+  <ul>
+  {% for verdict in verdicts %}
+    <li class="{{ 'verdict-ok' if verdict.accepted else 'verdict-bad' }}">
+      {{ verdict.photo }}:
+      {% if verdict.accepted %}accepted, score={{ "%.2f" | format(verdict.quality) }}{% else %}rejected: {{ verdict.message }}{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  <small><a href="/people">Refresh the table</a> to see the changes.</small>
+</article>

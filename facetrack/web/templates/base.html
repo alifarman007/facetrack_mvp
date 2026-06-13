@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FaceTrack{% endblock %}</title>
+  <link rel="stylesheet" href="/static/pico.min.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <style>
+    .health-up { color: #2e7d32; font-weight: bold; }
+    .health-down, .health-failed { color: #c62828; font-weight: bold; }
+    .health-reconnecting, .health-connecting { color: #ef6c00; font-weight: bold; }
+    .spoof-row { color: #c62828; font-weight: bold; }
+    .verdict-ok { color: #2e7d32; }
+    .verdict-bad { color: #c62828; }
+    .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; }
+    .live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1rem; }
+    .live-grid img { width: 100%; background: #000; min-height: 240px; }
+    nav.container-fluid { border-bottom: 1px solid var(--pico-muted-border-color); }
+    table td, table th { vertical-align: middle; }
+  </style>
+</head>
+<body>
+{% if user %}
+<nav class="container-fluid">
+  <ul><li><strong>FaceTrack</strong></li></ul>
+  <ul>
+    <li><a href="/">Dashboard</a></li>
+    <li><a href="/people">People</a></li>
+    <li><a href="/cameras">Cameras &amp; Gates</a></li>
+    <li><a href="/live">Live</a></li>
+    <li><a href="/events">Events</a></li>
+    <li><a href="/logout" title="{{ user.username }}">Logout</a></li>
+  </ul>
+</nav>
+{% endif %}
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

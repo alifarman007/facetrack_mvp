@@ -1,0 +1,37 @@
+# FaceTrack configuration (loaded from the current working directory).
+# Environment variables with prefix FACETRACK_ override these values.
+
+device: cpu                       # cpu | gpu — gpu needs onnxruntime-gpu (pip install uniface[gpu]);
+                                  # if CUDA is unavailable FaceTrack warns and falls back to cpu.
+detection_model: scrfd_10g        # uniface SCRFD weights identifier
+recognition_model: arcface_resnet # uniface ArcFace weights identifier (ResNet-50, 512-d)
+similarity_threshold: 0.40        # min cosine similarity to label a face with a name
+min_quality: 0.50                 # eDifFIQA minimum quality for enrollment photos
+data_dir: data                    # index, person metadata, and aligned crops live here
+event_cooldown_seconds: 30        # SECONDARY per-person+camera guard against track fragmentation
+                                  # (tracker-based debouncing is the PRIMARY mechanism since Phase 3)
+unknown_event_cooldown: 30        # per-camera throttle for Unknown/presence events
+
+tracking:                         # ByteTrack (uniface defaults)
+  track_thresh: 0.5
+  track_buffer: 30
+  match_thresh: 0.8
+
+recognition:                      # track confirmation
+  confirm_matches: 3              # N consistent matches to confirm an identity
+  max_embed_attempts: 10          # attempts before a track resolves to UNKNOWN
+  min_face_height_px: 80          # only embed faces at least this tall
+
+antispoof:
+  enabled: true                   # false short-circuits voting (everything treated as real)
+  ensemble: true                  # MiniFASNetV2 (scale 2.7) + V1SE (scale 4.0), softmax outputs summed
+  votes_required: 3               # gated fake votes (or real votes) needed for a verdict
+  min_fake_confidence: 0.75       # fake votes below this confidence are abstains, not accusations
+  max_checks: 10                  # cap per track; no verdict by then -> REAL + spoof-inconclusive log
+
+capture:
+  reconnect_base_seconds: 2       # exponential backoff base for network sources
+  reconnect_max_seconds: 60       # backoff cap
+  process_every_n_frames: 1       # decimation (2 = process every other frame)
+
+# DATABASE_URL is deliberately NOT here - secrets live in .env (see .env.example)

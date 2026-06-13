@@ -1,0 +1,17 @@
+<table>
+  <thead><tr><th>Time</th><th>Person</th><th>Camera</th><th>Dir</th><th>Sim</th><th>Flags</th></tr></thead>
+  <tbody>
+  {% for event in events %}
+    <tr {% if event.is_spoof %}class="spoof-row"{% endif %}>
+      <td>{{ event.local_time }}</td>
+      <td>{{ event.person or "Unknown" }}</td>
+      <td>{{ event.camera }}</td>
+      <td>{{ event.direction or "" }}</td>
+      <td>{{ "%.2f" | format(event.similarity) }}</td>
+      <td>{% if event.is_spoof %}SPOOF{% endif %}{% if event.detect_only %} presence{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6"><em>No events yet.</em></td></tr>
+  {% endfor %}
+  </tbody>
+</table>

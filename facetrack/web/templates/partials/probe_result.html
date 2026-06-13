@@ -1,0 +1,9 @@
+<article>
+  <strong>Probe '{{ name }}':</strong>
+  {% if result.ok %}
+    <span class="verdict-ok">{{ result.width }}x{{ result.height }}, ~{{ "%.1f" | format(result.fps) }} FPS,
+    first frame in {{ "%.2f" | format(result.first_frame_seconds) }}s - source OK.</span>
+  {% else %}
+    <span class="verdict-bad">FAILED: {{ result.message }}</span>
+  {% endif %}
+</article>

@@ -1,0 +1,4 @@
+<article class="{{ 'verdict-bad' if error else '' }}">
+  {{ message }}
+  {% if reload_hint %}<small> - <a href="{{ reload_hint }}">refresh</a></small>{% endif %}
+</article>

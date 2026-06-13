@@ -1,0 +1,29 @@
+<article>
+  <header>
+    <strong>Camera service:</strong>
+    {% if status.running %}<span class="health-up">RUNNING</span>{% else %}<span class="health-down">STOPPED</span>{% endif %}
+    {% if status.last_error %}<small class="verdict-bad"> - {{ status.last_error }}</small>{% endif %}
+    <span style="float:right">
+      <button hx-post="/dashboard/service/start" hx-target="#service-panel" {% if status.running %}disabled{% endif %}>Start</button>
+      <button hx-post="/dashboard/service/stop" hx-target="#service-panel" class="secondary" {% if not status.running %}disabled{% endif %}>Stop</button>
+      <button hx-post="/dashboard/service/restart" hx-target="#service-panel" class="contrast" {% if not status.running %}disabled{% endif %}>Restart</button>
+    </span>
+  </header>
+  {% if status.cameras %}
+  <table>
+    <thead><tr><th>Camera</th><th>Role</th><th>Health</th><th>Last frame</th><th>Tracks</th><th>Confirmed</th><th>Unknown</th><th>Spoof</th></tr></thead>
+    <tbody>
+    {% for cam in status.cameras %}
+      <tr>
+        <td>{{ cam.name }}{% if cam.detect_only %} <small>(detect-only)</small>{% endif %}</td>
+        <td>{{ cam.role }}</td>
+        <td class="health-{{ cam.health }}">{{ cam.health | upper }}</td>
+        <td>{% if cam.last_frame_age is not none %}{{ "%.1f" | format(cam.last_frame_age) }}s ago{% else %}never{% endif %}</td>
+        <td>{{ cam.tracks_seen }}</td><td>{{ cam.confirmed }}</td><td>{{ cam.unknown }}</td><td>{{ cam.spoof }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <small>Events: {{ status.events_written }} written, {{ status.events_suppressed }} suppressed, {{ status.events_dropped }} dropped</small>
+  {% endif %}
+</article>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}People - FaceTrack{% endblock %}
+{% block content %}
+<h2>People</h2>
+<table>
+  <thead><tr><th></th><th>Name</th><th>Code</th><th>Department</th><th>Active</th><th>Embeddings</th><th></th></tr></thead>
+  <tbody>
+  {% for row in people %}
+    <tr id="person-{{ row.person.id }}">
+      <td>{% if row.has_thumbnail %}<img class="thumb" src="/api/v1/persons/{{ row.person.id }}/thumbnail" alt="">{% endif %}</td>
+      <td>{{ row.person.name }}</td>
+      <td>{{ row.person.employee_code or "-" }}</td>
+      <td>{{ row.person.department or "-" }}</td>
+      <td>{% if row.person.is_active %}yes{% else %}<span class="verdict-bad">inactive</span>{% endif %}</td>
+      <td>{{ row.embeddings }}</td>
+      <td>
+        <button class="secondary outline" hx-delete="/people/{{ row.person.id }}"
+                hx-confirm="Remove '{{ row.person.name }}'? (hard-delete with no events, else deactivate; embeddings and crops are removed either way)"
+                hx-target="#people-result" hx-swap="innerHTML">Remove</button>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7"><em>Nobody enrolled yet.</em></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div id="people-result"></div>
+
+<h3>Enroll</h3>
+<article>
+  <form hx-post="/people/enroll" hx-target="#enroll-result" hx-swap="innerHTML"
+        hx-encoding="multipart/form-data" id="enroll-form">
+    <div class="grid">
+      <label>Name <input name="name" required></label>
+      <label>Employee code <input name="employee_code"></label>
+      <label>Department <input name="department"></label>
+    </div>
+    <label>Photos (one face each; multiple files allowed)
+      <input type="file" name="files" accept="image/*" multiple required>
+    </label>
+    <button type="submit">Enroll</button>
+    <small>Add photos to an existing person by using the exact same name (or employee code).</small>
+  </form>
+  <div id="enroll-result"></div>
+</article>
+{% endblock %}
